@@ -1,0 +1,78 @@
+name: Build and release desktop app
+
+on:
+  push:
+    branches: [master]
+    paths: ["desktop/**", ".github/workflows/desktop.yml"]
+  pull_request:
+    paths: ["desktop/**", ".github/workflows/desktop.yml"]
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish the version in desktop/master_app.py for in-app updates
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.15"
+          cache: pip
+          cache-dependency-path: desktop/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Test app and updater
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Build Windows executable
+        run: python -m PyInstaller --clean --noconfirm --noconsole --onefile --hidden-import=openpyxl master_app.py
+      - name: Smoke test the packaged application
+        run: python -c "import subprocess; subprocess.run(['dist/master_app.exe', '--smoke-test'], check=True, timeout=60)"
+      - name: Generate update manifest
+        run: python build_release.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smartmath-desktop-windows
+          path: |
+            desktop/dist/master_app.exe
+            desktop/dist/update-manifest.json
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_release && github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: smartmath-desktop-windows
+          path: release
+      - name: Publish a new desktop version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BUILD_COMMIT: ${{ github.sha }}
+        shell: bash
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('release/update-manifest.json'))['version'])")
+          tag="desktop-v$version"
+          gh release create "$tag" release/master_app.exe release/update-manifest.json \
+            --target "$BUILD_COMMIT" --title "SmartMath Desktop $version" --latest \
+            --notes "Desktop build $version. Existing users can install it through Check for Updates. For first installation, place master_app.exe beside your portable SumatraPDF.exe in the app folder."
