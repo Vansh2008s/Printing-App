@@ -14,7 +14,7 @@ import hashlib
 import re
 import shutil
 import uuid
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse, quote
@@ -216,8 +216,8 @@ def install_staged_update(plan, base, target, candidate):
     shutil.copy2(target, backup / target.name)
     database = base / "inventory.db"
     if database.exists():
-        with sqlite3.connect(f"{database.as_uri()}?mode=ro", uri=True) as source:
-            with sqlite3.connect(backup / "inventory.db") as destination:
+        with closing(sqlite3.connect(f"{database.as_uri()}?mode=ro", uri=True)) as source:
+            with closing(sqlite3.connect(backup / "inventory.db")) as destination:
                 source.backup(destination)
     # Both paths are on the app's volume. The replacement either succeeds as
     # one rename or leaves the old executable in place.

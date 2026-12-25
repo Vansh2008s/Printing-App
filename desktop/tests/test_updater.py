@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+from contextlib import closing
 import subprocess
 import sys
 import tempfile
@@ -128,7 +129,7 @@ class UpdateTests(unittest.TestCase):
         pdf.write_bytes(b"test pdf")
         sumatra = self.base / "SumatraPDF.exe"
         sumatra.write_bytes(b"MZportable viewer")
-        with sqlite3.connect(self.base / "inventory.db") as db:
+        with closing(sqlite3.connect(self.base / "inventory.db")) as db, db:
             db.execute("CREATE TABLE inventory (file_name TEXT, stock_count INTEGER)")
             db.execute("INSERT INTO inventory VALUES ('packet.pdf', 7)")
             db.execute("CREATE TABLE print_queue (tasks TEXT)")
@@ -136,7 +137,7 @@ class UpdateTests(unittest.TestCase):
         backup = app.install_staged_update(plan, base, target, candidate)
         self.assertEqual(target.read_bytes(), self.data)
         self.assertEqual((backup / "master_app.exe").read_bytes(), b"MZold app")
-        with sqlite3.connect(backup / "inventory.db") as db:
+        with closing(sqlite3.connect(backup / "inventory.db")) as db, db:
             self.assertEqual(db.execute("SELECT stock_count FROM inventory").fetchone(), (7,))
             self.assertEqual(db.execute("SELECT tasks FROM print_queue").fetchone(), ("saved unfinished queue",))
         self.assertEqual(config.read_text(), '{"excel_file_path": "Z:/tracking.xlsx"}')

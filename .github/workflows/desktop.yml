@@ -22,6 +22,9 @@ concurrency:
 
 jobs:
   build:
+    permissions:
+      contents: read
+      checks: write
     runs-on: windows-latest
     timeout-minutes: 20
     defaults:
@@ -37,7 +40,9 @@ jobs:
       - name: Install dependencies
         run: python -m pip install -r requirements.txt
       - name: Test app and updater
-        run: python -m unittest discover -s tests -p "test_*.py" -v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python run_tests.py
       - name: Build Windows executable
         run: python -m PyInstaller --clean --noconfirm --noconsole --onefile --hidden-import=openpyxl master_app.py
       - name: Smoke test the packaged application

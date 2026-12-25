@@ -3,6 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import Mock, patch
 import sqlite3
+from contextlib import closing
 import tempfile
 import threading
 import types
@@ -14,7 +15,7 @@ class FeatureTests(unittest.TestCase):
         self.addCleanup(self.directory.cleanup)
         self.folder = Path(self.directory.name)
         self.db = self.folder / "inventory.db"
-        with sqlite3.connect(self.db) as old:
+        with closing(sqlite3.connect(self.db)) as old, old:
             old.execute("CREATE TABLE inventory (file_name TEXT PRIMARY KEY, file_path TEXT, stock_count INTEGER DEFAULT 0)")
             for name, stock in [("A.pdf", 2), ("B.pdf", 0)]:
                 packet = self.folder / name
