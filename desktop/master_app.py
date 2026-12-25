@@ -20,7 +20,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse, quote
 from urllib.request import Request, urlopen
 
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.0.1"
 UPDATE_REPOSITORY = "Vansh2008s/Printing-App"
 RELEASE_PAGE = f"https://github.com/{UPDATE_REPOSITORY}/releases"
 MAX_UPDATE_BYTES = 180 * 1024 * 1024
@@ -1079,9 +1079,17 @@ class TutoringAppGUI:
         self.print_progress.pack(fill="x", pady=(3, 6))
         self.stop_btn = ttk.Button(footer, text="Stop after current copy", command=self.stop_printing)
         self.stop_btn.pack(side="right", padx=(6, 0))
-        self.execute_print_btn = tk.Button(footer, text="Confirm & Print Now (Double-Sided)",
-                                          bg="#217550", fg="white", font=("Segoe UI", 10, "bold"),
-                                          command=self.execute_prints)
+                self.execute_print_btn = tk.Button(
+            footer,
+            text="Confirm & Print Now (Double-Sided)",
+            bg="#217550",
+            fg="white",
+            disabledforeground="#E2E8F0",
+            activebackground="#185A3C",
+            activeforeground="white",
+            font=("Segoe UI", 11, "bold"),
+            command=self.execute_prints,
+        )
         self.execute_print_btn.pack(side="right")
 
         self.summary_label = ttk.Label(root, font=("Segoe UI", 11, "bold"))
