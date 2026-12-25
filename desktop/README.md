@@ -14,10 +14,11 @@ The first updater-equipped version needs this manual replacement. Later releases
 ## Publish an update
 
 1. Edit `desktop/master_app.py` locally and increase `APP_VERSION`, for example from `2.0.0` to `2.0.1`.
-2. Commit and push the changes to `master`. The Windows build runs and produces a downloadable Actions artifact.
-3. On GitHub, open **Actions**, choose **Build and release desktop app**, and click **Run workflow**. Select `master` and leave **Publish the version…** checked.
-4. Wait for the build, tests, packaged app check and publish jobs to finish. The workflow creates `desktop-v2.0.1` with `master_app.exe` and `update-manifest.json` attached.
-5. On the tutoring laptop, click **Check for Updates** and approve installation.
+2. Commit and push the changes to `master`. The Windows build, tests and packaged app check run automatically.
+3. When the checks pass, the workflow publishes the new version as `desktop-v2.0.1` with `master_app.exe` and `update-manifest.json` attached. If that version already has a release, the build succeeds and publication is skipped.
+4. On the tutoring laptop, click **Check for Updates** and approve installation.
+
+To rerun a build manually, open **Actions**, choose **Build and release desktop app**, and click **Run workflow**. Select `master`. The publish checkbox controls whether a new version is released for a manual run.
 
 Published versions have unique tags. Increase `APP_VERSION` before publishing another release. An existing published version is never overwritten by the workflow. Keep the repository public for update checks and downloads without GitHub credentials on the tutoring laptop.
 

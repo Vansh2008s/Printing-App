@@ -54,7 +54,7 @@ jobs:
           retention-days: 14
 
   publish:
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_release && github.ref == 'refs/heads/master'
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish_release))
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -73,6 +73,10 @@ jobs:
         run: |
           version=$(python3 -c "import json; print(json.load(open('release/update-manifest.json'))['version'])")
           tag="desktop-v$version"
+          if gh release view "$tag" --json tagName > /dev/null 2>&1; then
+            echo "Version $version already has a release. Increase APP_VERSION to publish an update."
+            exit 0
+          fi
           gh release create "$tag" release/master_app.exe release/update-manifest.json \
             --target "$BUILD_COMMIT" --title "SmartMath Desktop $version" --latest \
             --notes "Desktop build $version. Existing users can install it through Check for Updates. For first installation, place master_app.exe beside your portable SumatraPDF.exe in the app folder."
