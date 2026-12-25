@@ -17,6 +17,10 @@ from test_revisions import app
 
 class UpdateTests(unittest.TestCase):
     def setUp(self):
+        # Keep the simulated installed version fixed across future app releases.
+        installed = patch.object(app, "APP_VERSION", "2.0.0")
+        installed.start()
+        self.addCleanup(installed.stop)
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.base = Path(self.temp.name) / "Tutoring App's folder"
