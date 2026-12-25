@@ -1079,7 +1079,7 @@ class TutoringAppGUI:
         self.print_progress.pack(fill="x", pady=(3, 6))
         self.stop_btn = ttk.Button(footer, text="Stop after current copy", command=self.stop_printing)
         self.stop_btn.pack(side="right", padx=(6, 0))
-                self.execute_print_btn = tk.Button(
+        self.execute_print_btn = tk.Button(
             footer,
             text="Confirm & Print Now (Double-Sided)",
             bg="#217550",
